@@ -1,0 +1,26 @@
+{
+  "domain": "huawei_charger",
+  "name": "Huawei Charger Integration",
+  "bluetooth": [
+    {
+      "service_uuid": "0000ffe1-0000-1000-8000-00805f9b34fb"
+    },
+    {
+      "local_name": "HWCDQ*"
+    }
+  ],
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": [
+    "bluetooth"
+  ],
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "loggers": [
+    "custom_components.huawei_charger"
+  ],
+  "requirements": [
+    "bleak-retry-connector>=4.4.3"
+  ],
+  "version": "0.1.0"
+}

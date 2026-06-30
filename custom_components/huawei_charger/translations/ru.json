@@ -1,0 +1,47 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Добавить Huawei Charger",
+        "description": "Выберите найденную зарядку или введите BLE MAC вручную.",
+        "data": {
+          "manual_address": "BLE адрес вручную",
+          "address": "Найденное устройство"
+        }
+      },
+      "bluetooth_confirm": {
+        "title": "Добавить Huawei Charger",
+        "description": "Добавить {name} ({address})?"
+      }
+    },
+    "abort": {
+      "already_configured": "Устройство уже настроено",
+      "not_supported": "Bluetooth-устройство не похоже на поддерживаемую зарядку Huawei"
+    },
+    "error": {
+      "address_required": "Выберите найденное устройство или введите BLE адрес вручную"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "input_voltage": { "name": "Входное напряжение" },
+      "input_current": { "name": "Входной ток" },
+      "input_power": { "name": "Входная мощность" },
+      "input_frequency": { "name": "Частота сети" },
+      "output_voltage": { "name": "Выходное напряжение" },
+      "output_current": { "name": "Выходной ток" },
+      "output_power": { "name": "Выходная мощность" },
+      "temperature_1": { "name": "Температура 1" },
+      "temperature_2": { "name": "Температура 2" },
+      "efficiency": { "name": "КПД" },
+      "accumulated_charge": { "name": "Накопленный заряд" },
+      "accumulated_energy": { "name": "Накопленная энергия" },
+      "current_point": { "name": "Current point" },
+      "module_number": { "name": "Номер модуля" },
+      "rssi": { "name": "RSSI" }
+    },
+    "binary_sensor": {
+      "output_enabled": { "name": "Выход включен" }
+    }
+  }
+}

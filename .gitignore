@@ -1,0 +1,15 @@
+# Home Assistant runtime state
+/data/
+
+# Installed runtime integrations not owned by this repo
+/custom_components/hacs/
+
+# Python/cache artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local editor and OS files
+/.vscode/*
+!/.vscode/tasks.json
+.DS_Store

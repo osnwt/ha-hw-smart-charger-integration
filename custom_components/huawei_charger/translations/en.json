@@ -1,0 +1,47 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add Huawei Charger",
+        "description": "Choose a discovered charger or enter BLE MAC address manually.",
+        "data": {
+          "manual_address": "Manual BLE address",
+          "address": "Discovered device"
+        }
+      },
+      "bluetooth_confirm": {
+        "title": "Add Huawei Charger",
+        "description": "Add {name} ({address})?"
+      }
+    },
+    "abort": {
+      "already_configured": "Device is already configured",
+      "not_supported": "Bluetooth device is not a supported Huawei charger"
+    },
+    "error": {
+      "address_required": "Choose a discovered device or enter BLE address manually"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "input_voltage": { "name": "Input voltage" },
+      "input_current": { "name": "Input current" },
+      "input_power": { "name": "Input power" },
+      "input_frequency": { "name": "Input frequency" },
+      "output_voltage": { "name": "Output voltage" },
+      "output_current": { "name": "Output current" },
+      "output_power": { "name": "Output power" },
+      "temperature_1": { "name": "Temperature 1" },
+      "temperature_2": { "name": "Temperature 2" },
+      "efficiency": { "name": "Efficiency" },
+      "accumulated_charge": { "name": "Accumulated charge" },
+      "accumulated_energy": { "name": "Accumulated energy" },
+      "current_point": { "name": "Current point" },
+      "module_number": { "name": "Module number" },
+      "rssi": { "name": "RSSI" }
+    },
+    "binary_sensor": {
+      "output_enabled": { "name": "Output enabled" }
+    }
+  }
+}
