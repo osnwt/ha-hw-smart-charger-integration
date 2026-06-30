@@ -36,9 +36,13 @@
       "efficiency": { "name": "КПД" },
       "accumulated_charge": { "name": "Накопленный заряд" },
       "accumulated_energy": { "name": "Накопленная энергия" },
+      "firmware_version": { "name": "Версия прошивки" },
       "current_point": { "name": "Current point" },
       "module_number": { "name": "Номер модуля" },
       "rssi": { "name": "RSSI" }
+    },
+    "button": {
+      "reset_accumulated_stats": { "name": "Сброс накопленной статистики" }
     },
     "binary_sensor": {
       "output_enabled": { "name": "Выход включен" }

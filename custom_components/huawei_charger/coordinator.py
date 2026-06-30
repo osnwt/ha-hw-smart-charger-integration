@@ -83,11 +83,17 @@ class HuaweiChargerCoordinator(DataUpdateCoordinator[TelemetrySample | None]):
                 self._pending_output_future = None
                 self._pending_output_state = None
 
+    async def async_reset_accumulated_stats(self) -> None:
+        await self.client.async_reset_accumulated_stats()
+
     def _handle_sample(self, sample: TelemetrySample) -> None:
         self.connected = True
-        self._last_sample_seen = datetime.now(UTC)
-        self.async_set_updated_data(sample)
-        self._confirm_pending_output(sample)
+        merged = dict(self.data or {})
+        merged.update(sample)
+        if "timestamp" in sample:
+            self._last_sample_seen = datetime.now(UTC)
+            self._confirm_pending_output(sample)
+        self.async_set_updated_data(merged)
 
     def _handle_availability_changed(self, available: bool) -> None:
         self.connected = available and self._last_sample_seen is not None

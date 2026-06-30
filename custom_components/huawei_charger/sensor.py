@@ -141,6 +141,12 @@ SENSORS: Final = (
         suggested_display_precision=1,
     ),
     HuaweiChargerSensorDescription(
+        key="firmware_version",
+        translation_key="firmware_version",
+        value_key="firmware_version",
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    HuaweiChargerSensorDescription(
         key="current_point",
         translation_key="current_point",
         value_key="current_point",

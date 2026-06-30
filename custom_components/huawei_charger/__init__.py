@@ -7,7 +7,7 @@ from .coordinator import HuaweiChargerCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS = ["sensor", "binary_sensor", "switch"]
+PLATFORMS = ["sensor", "binary_sensor", "switch", "button"]
 
 
 async def async_setup(hass, config: dict) -> bool:

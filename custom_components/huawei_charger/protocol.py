@@ -6,7 +6,9 @@ from typing import Any, NamedTuple
 
 TelemetrySample = dict[str, Any]
 
+READ_VERSION_FRAME = bytes.fromhex("02 01 01")
 POLL_TELEMETRY_FRAME = bytes.fromhex("02 06 06")
+RESET_ACCUMULATED_STATS_OPCODE = 0x13
 OUTPUT_CONTROL_OPCODE = 0x0C
 
 
@@ -19,6 +21,13 @@ def build_output_enabled_frame(enabled: bool) -> bytes:
     """Build output on/off command frame."""
     state = 0 if enabled else 1
     frame = bytearray((0x06, OUTPUT_CONTROL_OPCODE, state, 0x00, 0x00, 0x00, 0x00))
+    frame[-1] = checksum(frame)
+    return bytes(frame)
+
+
+def build_reset_accumulated_stats_frame() -> bytes:
+    """Build reset accumulated Ah/Wh command frame."""
+    frame = bytearray((0x06, RESET_ACCUMULATED_STATS_OPCODE, 0x00, 0x00, 0x00, 0x00, 0x00))
     frame[-1] = checksum(frame)
     return bytes(frame)
 
@@ -44,6 +53,8 @@ def parse_frame(data: bytes) -> TelemetrySample | None:
     if not valid_frame(data):
         return None
     opcode = data[1]
+    if opcode == 0x01 and len(data) == 12:
+        return parse_version(data)
     if opcode != 0x06 or len(data) != 49:
         return None
     return parse_telemetry(data)
@@ -84,3 +95,15 @@ def parse_telemetry(data: bytes) -> TelemetrySample:
         "raw_output_state": data[38],
     }
     return sample
+
+
+def parse_version(data: bytes) -> TelemetrySample:
+    return {
+        "frame_type": "version",
+        "firmware_version": read_ascii(data, 2, len(data) - 1),
+    }
+
+
+def read_ascii(data: bytes, start: int, end: int) -> str:
+    raw = data[start:end].split(b"\x00", 1)[0]
+    return raw.decode("ascii", errors="ignore")
