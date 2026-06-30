@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import logging
 from datetime import UTC, datetime
 
@@ -11,6 +12,7 @@ from .const import DOMAIN, MANUFACTURER, MODEL, NAME, STALE_AFTER
 from .protocol import TelemetrySample
 
 _LOGGER = logging.getLogger(__name__)
+OUTPUT_CONFIRMATION_TIMEOUT = 5.0
 
 
 class HuaweiChargerCoordinator(DataUpdateCoordinator[TelemetrySample | None]):
@@ -22,6 +24,8 @@ class HuaweiChargerCoordinator(DataUpdateCoordinator[TelemetrySample | None]):
         self.address: str = entry.unique_id or entry.data["address"]
         self.connected = False
         self._last_sample_seen: datetime | None = None
+        self._pending_output_state: bool | None = None
+        self._pending_output_future: asyncio.Future[None] | None = None
         self._started = False
         self.client = HuaweiChargerBleClient(
             hass=hass,
@@ -62,10 +66,28 @@ class HuaweiChargerCoordinator(DataUpdateCoordinator[TelemetrySample | None]):
     def telemetry_available(self) -> bool:
         return self.data is not None and self.is_available
 
+    async def async_set_output_enabled(self, enabled: bool) -> None:
+        if self._pending_output_future is not None:
+            raise RuntimeError("Huawei charger output command already pending")
+
+        future: asyncio.Future[None] = asyncio.get_running_loop().create_future()
+        self._pending_output_state = enabled
+        self._pending_output_future = future
+        try:
+            await self.client.async_set_output_enabled(enabled)
+            await asyncio.wait_for(future, timeout=OUTPUT_CONFIRMATION_TIMEOUT)
+        except TimeoutError as err:
+            raise TimeoutError("Huawei charger output state confirmation timeout") from err
+        finally:
+            if self._pending_output_future is future:
+                self._pending_output_future = None
+                self._pending_output_state = None
+
     def _handle_sample(self, sample: TelemetrySample) -> None:
         self.connected = True
         self._last_sample_seen = datetime.now(UTC)
         self.async_set_updated_data(sample)
+        self._confirm_pending_output(sample)
 
     def _handle_availability_changed(self, available: bool) -> None:
         self.connected = available and self._last_sample_seen is not None
@@ -73,3 +95,11 @@ class HuaweiChargerCoordinator(DataUpdateCoordinator[TelemetrySample | None]):
 
     async def _async_update_data(self) -> TelemetrySample | None:
         return self.data
+
+    def _confirm_pending_output(self, sample: TelemetrySample) -> None:
+        future = self._pending_output_future
+        desired = self._pending_output_state
+        if future is None or future.done() or desired is None:
+            return
+        if sample.get("output_enabled") == desired:
+            future.set_result(None)

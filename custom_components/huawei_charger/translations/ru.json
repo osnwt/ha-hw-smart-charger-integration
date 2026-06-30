@@ -42,6 +42,9 @@
     },
     "binary_sensor": {
       "output_enabled": { "name": "Выход включен" }
+    },
+    "switch": {
+      "output": { "name": "Выход" }
     }
   }
 }

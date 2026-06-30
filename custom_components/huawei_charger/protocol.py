@@ -2,11 +2,25 @@ from __future__ import annotations
 
 import struct
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, NamedTuple
 
 TelemetrySample = dict[str, Any]
 
 POLL_TELEMETRY_FRAME = bytes.fromhex("02 06 06")
+OUTPUT_CONTROL_OPCODE = 0x0C
+
+
+class AckFrame(NamedTuple):
+    opcode: int
+    status: int
+
+
+def build_output_enabled_frame(enabled: bool) -> bytes:
+    """Build output on/off command frame."""
+    state = 0 if enabled else 1
+    frame = bytearray((0x06, OUTPUT_CONTROL_OPCODE, state, 0x00, 0x00, 0x00, 0x00))
+    frame[-1] = checksum(frame)
+    return bytes(frame)
 
 
 def checksum(data: bytes) -> int:
@@ -33,6 +47,14 @@ def parse_frame(data: bytes) -> TelemetrySample | None:
     if opcode != 0x06 or len(data) != 49:
         return None
     return parse_telemetry(data)
+
+
+def parse_ack_frame(data: bytes) -> AckFrame | None:
+    if not valid_frame(data):
+        return None
+    if len(data) != 4 or data[0] != 0x03:
+        return None
+    return AckFrame(opcode=data[1], status=data[2])
 
 
 def parse_telemetry(data: bytes) -> TelemetrySample:

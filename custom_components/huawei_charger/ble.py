@@ -22,12 +22,17 @@ from .const import (
     DEFAULT_POLL_INTERVAL,
 )
 from .protocol import (
+    OUTPUT_CONTROL_OPCODE,
     POLL_TELEMETRY_FRAME,
     TelemetrySample,
+    build_output_enabled_frame,
+    parse_ack_frame,
     parse_frame,
 )
 
 _LOGGER = logging.getLogger(__name__)
+ACK_TIMEOUT = 3.0
+ACK_SUCCESS_STATUS = 0x01
 
 
 class HuaweiChargerBleClient:
@@ -48,6 +53,9 @@ class HuaweiChargerBleClient:
         self._poll_interval = poll_interval
         self._task: asyncio.Task[None] | None = None
         self._client: BleakClientWithServiceCache | None = None
+        self._write_char: BleakGATTCharacteristic | None = None
+        self._write_lock = asyncio.Lock()
+        self._pending_acks: dict[int, asyncio.Future[int]] = {}
         self._stopped = False
         self._available = False
 
@@ -136,10 +144,13 @@ class HuaweiChargerBleClient:
             write_char = client.services.get_characteristic(BLE_WRITE_UUID)
         if write_char is None:
             raise BleakError(f"Write characteristic {BLE_WRITE_UUID} not found")
+        self._write_char = write_char
 
         def _notification_handler(_: BleakGATTCharacteristic, data: bytearray) -> None:
             raw = bytes(data)
             _LOGGER.debug("Huawei charger notify: address=%s data=%s", self.address, raw.hex(" "))
+            if self._handle_ack(raw):
+                return
             sample = parse_frame(raw)
             if sample is None:
                 _LOGGER.debug(
@@ -182,6 +193,18 @@ class HuaweiChargerBleClient:
                 pass
             await self._disconnect()
 
+    async def async_set_output_enabled(self, enabled: bool) -> None:
+        client = self._client
+        write_char = self._write_char
+        if client is None or write_char is None or not client.is_connected:
+            raise BleakError("Huawei charger is not connected")
+        await self._write_and_wait_ack(
+            client,
+            write_char,
+            build_output_enabled_frame(enabled),
+            OUTPUT_CONTROL_OPCODE,
+        )
+
     async def _poll_loop(
         self,
         client: BleakClientWithServiceCache,
@@ -199,11 +222,58 @@ class HuaweiChargerBleClient:
         data: bytes,
     ) -> None:
         _LOGGER.debug("Huawei charger write: address=%s data=%s", self.address, data.hex(" "))
-        await client.write_gatt_char(characteristic, data, response=True)
+        async with self._write_lock:
+            await client.write_gatt_char(characteristic, data, response=True)
+
+    async def _write_and_wait_ack(
+        self,
+        client: BleakClientWithServiceCache,
+        characteristic: BleakGATTCharacteristic,
+        data: bytes,
+        opcode: int,
+    ) -> None:
+        if opcode in self._pending_acks:
+            raise BleakError(f"Huawei charger command 0x{opcode:02x} already pending")
+        future: asyncio.Future[int] = asyncio.get_running_loop().create_future()
+        self._pending_acks[opcode] = future
+        try:
+            await self._write(client, characteristic, data)
+            status = await asyncio.wait_for(future, timeout=ACK_TIMEOUT)
+        except TimeoutError as err:
+            raise BleakError(f"Huawei charger command 0x{opcode:02x} ACK timeout") from err
+        finally:
+            self._pending_acks.pop(opcode, None)
+
+        if status != ACK_SUCCESS_STATUS:
+            raise BleakError(
+                f"Huawei charger command 0x{opcode:02x} failed with ACK status 0x{status:02x}"
+            )
+
+    def _handle_ack(self, data: bytes) -> bool:
+        ack = parse_ack_frame(data)
+        if ack is None:
+            return False
+        future = self._pending_acks.get(ack.opcode)
+        if future is None:
+            _LOGGER.debug(
+                "Huawei charger unsolicited ACK: address=%s opcode=0x%02x status=0x%02x",
+                self.address,
+                ack.opcode,
+                ack.status,
+            )
+            return True
+        if not future.done():
+            future.set_result(ack.status)
+        return True
 
     async def _disconnect(self) -> None:
         client = self._client
         self._client = None
+        self._write_char = None
+        for future in self._pending_acks.values():
+            if not future.done():
+                future.set_exception(BleakError("Huawei charger disconnected"))
+        self._pending_acks.clear()
         if client is not None and client.is_connected:
             try:
                 await client.disconnect()
