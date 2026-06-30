@@ -44,7 +44,7 @@ class HuaweiChargerResetAccumulatedStatsButton(
 
     @property
     def available(self) -> bool:
-        return self.coordinator.telemetry_available()
+        return self.coordinator.control_available()
 
     async def async_press(self) -> None:
         try:

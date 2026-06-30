@@ -35,6 +35,13 @@ class HuaweiChargerSensorDescription(SensorEntityDescription):
 
 SENSORS: Final = (
     HuaweiChargerSensorDescription(
+        key="connection_state",
+        translation_key="connection_state",
+        value_key="connection_state",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        icon="mdi:bluetooth",
+    ),
+    HuaweiChargerSensorDescription(
         key="input_voltage",
         translation_key="input_voltage",
         value_key="input_voltage",
@@ -122,6 +129,7 @@ SENSORS: Final = (
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=1,
+        icon="mdi:percent-circle-outline",
     ),
     HuaweiChargerSensorDescription(
         key="accumulated_charge",
@@ -130,6 +138,7 @@ SENSORS: Final = (
         native_unit_of_measurement="Ah",
         state_class=SensorStateClass.TOTAL_INCREASING,
         suggested_display_precision=3,
+        icon="mdi:battery-high",
     ),
     HuaweiChargerSensorDescription(
         key="accumulated_energy",
@@ -145,6 +154,7 @@ SENSORS: Final = (
         translation_key="firmware_version",
         value_key="firmware_version",
         entity_category=EntityCategory.DIAGNOSTIC,
+        icon="mdi:memory",
     ),
     HuaweiChargerSensorDescription(
         key="current_point",
@@ -155,6 +165,7 @@ SENSORS: Final = (
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
         suggested_display_precision=1,
+        icon="mdi:percent",
     ),
     HuaweiChargerSensorDescription(
         key="module_number",
@@ -207,9 +218,13 @@ class HuaweiChargerSensor(
 
     @property
     def available(self) -> bool:
+        if self.entity_description.key == "connection_state":
+            return True
         return self.coordinator.telemetry_available()
 
     @property
     def native_value(self):
+        if self.entity_description.key == "connection_state":
+            return self.coordinator.connection_state
         data = self.coordinator.data or {}
         return data.get(self.entity_description.value_key)

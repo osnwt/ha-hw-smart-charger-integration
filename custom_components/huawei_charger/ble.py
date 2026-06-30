@@ -62,11 +62,15 @@ class HuaweiChargerBleClient:
         self._pending_frames: dict[str, asyncio.Future[TelemetrySample]] = {}
         self._stopped = False
         self._available = False
+        self._connection_enabled = True
+        self._connection_enabled_event = asyncio.Event()
+        self._connection_enabled_event.set()
 
     async def start(self) -> None:
         if self._task is not None:
             return
         self._stopped = False
+        _LOGGER.info("Huawei charger BLE start: address=%s", self.address)
         self._task = self.hass.async_create_background_task(
             self._run(),
             f"huawei_charger_ble_{self.address}",
@@ -74,6 +78,7 @@ class HuaweiChargerBleClient:
 
     async def stop(self) -> None:
         self._stopped = True
+        _LOGGER.info("Huawei charger BLE stop: address=%s", self.address)
         task = self._task
         self._task = None
         if task is not None:
@@ -84,7 +89,15 @@ class HuaweiChargerBleClient:
 
     async def _run(self) -> None:
         backoff = DEFAULT_BACKOFF_INITIAL
+        _LOGGER.info("Huawei charger BLE loop started: address=%s", self.address)
         while not self._stopped:
+            if not self._connection_enabled:
+                backoff = DEFAULT_BACKOFF_INITIAL
+                _LOGGER.info("Huawei charger BLE paused: address=%s", self.address)
+                await self._connection_enabled_event.wait()
+                _LOGGER.info("Huawei charger BLE resumed: address=%s", self.address)
+                continue
+
             ble_device = bluetooth.async_ble_device_from_address(
                 self.hass,
                 self.address,
@@ -388,3 +401,15 @@ class HuaweiChargerBleClient:
             return
         self._available = available
         self._on_availability_changed(available)
+
+    async def set_connection_enabled(self, enabled: bool) -> None:
+        if self._connection_enabled == enabled:
+            return
+        self._connection_enabled = enabled
+        if enabled:
+            self._connection_enabled_event.set()
+            return
+
+        self._connection_enabled_event.clear()
+        await self._disconnect()
+        self._set_available(False)

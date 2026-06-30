@@ -25,6 +25,7 @@
   },
   "entity": {
     "sensor": {
+      "connection_state": { "name": "Connection state" },
       "input_voltage": { "name": "Input voltage" },
       "input_current": { "name": "Input current" },
       "input_power": { "name": "Input power" },
@@ -49,7 +50,13 @@
       "output_enabled": { "name": "Output enabled" }
     },
     "switch": {
-      "output": { "name": "Output" }
+      "output": { "name": "Output" },
+      "periodic_updates": { "name": "Periodic updates" },
+      "preserve_last_values": { "name": "Preserve last values" }
+    },
+    "number": {
+      "connected_seconds": { "name": "Connected time" },
+      "cooldown_seconds": { "name": "Cooldown time" }
     }
   }
 }

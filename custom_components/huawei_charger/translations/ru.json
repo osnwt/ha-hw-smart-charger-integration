@@ -24,6 +24,7 @@
   },
   "entity": {
     "sensor": {
+      "connection_state": { "name": "Состояние подключения" },
       "input_voltage": { "name": "Входное напряжение" },
       "input_current": { "name": "Входной ток" },
       "input_power": { "name": "Входная мощность" },
@@ -37,7 +38,6 @@
       "accumulated_charge": { "name": "Накопленный заряд" },
       "accumulated_energy": { "name": "Накопленная энергия" },
       "firmware_version": { "name": "Версия прошивки" },
-      "current_point": { "name": "Current point" },
       "module_number": { "name": "Номер модуля" },
       "rssi": { "name": "RSSI" }
     },
@@ -45,10 +45,16 @@
       "reset_accumulated_stats": { "name": "Сброс накопленной статистики" }
     },
     "binary_sensor": {
-      "output_enabled": { "name": "Выход включен" }
+      "output_enabled": { "name": "Выход разрешен" }
     },
     "switch": {
-      "output": { "name": "Выход" }
+      "output": { "name": "Выход" },
+      "periodic_updates": { "name": "Периодические подключения" },
+      "preserve_last_values": { "name": "Сохранять последние значения" }
+    },
+    "number": {
+      "connected_seconds": { "name": "Время подключения" },
+      "cooldown_seconds": { "name": "Время паузы" }
     }
   }
 }
