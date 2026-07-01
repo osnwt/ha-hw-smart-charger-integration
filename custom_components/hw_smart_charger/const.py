@@ -3,8 +3,9 @@ from __future__ import annotations
 from datetime import timedelta
 from typing import Final
 
-DOMAIN: Final = "huawei_charger"
-NAME: Final = "Huawei Charger Integration"
+DOMAIN: Final = "hw_smart_charger"
+NAME: Final = "HW Smart Charger"
+DEVICE_NAME: Final = "HW Smart Charger"
 MANUFACTURER: Final = "OEM"
 MODEL: Final = "HW Smart Charger"
 

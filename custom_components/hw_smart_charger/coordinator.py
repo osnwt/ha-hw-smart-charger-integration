@@ -20,6 +20,7 @@ from .const import (
     DEFAULT_COOLDOWN_SECONDS,
     DEFAULT_PERIODIC_UPDATES,
     DEFAULT_PRESERVE_LAST_VALUES,
+    DEVICE_NAME,
     DOMAIN,
     MANUFACTURER,
     MODEL,
@@ -74,7 +75,7 @@ class HuaweiChargerCoordinator(DataUpdateCoordinator[TelemetrySample | None]):
         return DeviceInfo(
             identifiers={(DOMAIN, self.address)},
             connections={(CONNECTION_BLUETOOTH, self.address)},
-            name=self.config_entry.title or NAME,
+            name=DEVICE_NAME,
             manufacturer=MANUFACTURER,
             model=MODEL,
         )
@@ -240,7 +241,7 @@ class HuaweiChargerCoordinator(DataUpdateCoordinator[TelemetrySample | None]):
         self._cancel_connected_task()
         self._connected_task = self.hass.async_create_background_task(
             self._async_connected_window(),
-            f"huawei_charger_connected_window_{self.address}",
+            f"hw_smart_charger_connected_window_{self.address}",
         )
 
     async def _async_connected_window(self) -> None:
@@ -268,7 +269,7 @@ class HuaweiChargerCoordinator(DataUpdateCoordinator[TelemetrySample | None]):
         self._cancel_cooldown_task()
         self._cooldown_task = self.hass.async_create_background_task(
             self._async_cooldown_wait(),
-            f"huawei_charger_cooldown_{self.address}",
+            f"hw_smart_charger_cooldown_{self.address}",
         )
 
     async def _async_cooldown_wait(self) -> None:

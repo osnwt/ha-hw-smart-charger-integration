@@ -73,7 +73,7 @@ class HuaweiChargerBleClient:
         _LOGGER.info("Huawei charger BLE start: address=%s", self.address)
         self._task = self.hass.async_create_background_task(
             self._run(),
-            f"huawei_charger_ble_{self.address}",
+            f"hw_smart_charger_ble_{self.address}",
         )
 
     async def stop(self) -> None:
@@ -198,7 +198,7 @@ class HuaweiChargerBleClient:
 
         poll_task = self.hass.async_create_background_task(
             self._poll_loop(client, write_char, disconnected_event),
-            f"huawei_charger_poll_{self.address}",
+            f"hw_smart_charger_poll_{self.address}",
         )
         try:
             await disconnected_event.wait()

@@ -1,0 +1,8 @@
+{
+  "name": "HW Smart Charger",
+  "content_in_root": false,
+  "domains": [
+    "hw_smart_charger"
+  ],
+  "render_readme": true
+}

@@ -1,9 +1,9 @@
 {
-  "title": "Huawei Charger Integration",
+  "title": "HW Smart Charger",
   "config": {
     "step": {
       "user": {
-        "title": "Add Huawei Charger",
+        "title": "Add HW Smart Charger",
         "description": "Choose a discovered charger or enter BLE MAC address manually.",
         "data": {
           "manual_address": "Manual BLE address",
@@ -11,13 +11,13 @@
         }
       },
       "bluetooth_confirm": {
-        "title": "Add Huawei Charger",
+        "title": "Add HW Smart Charger",
         "description": "Add {name} ({address})?"
       }
     },
     "abort": {
       "already_configured": "Device is already configured",
-      "not_supported": "Bluetooth device is not a supported Huawei charger"
+      "not_supported": "Bluetooth device is not a supported HW Smart Charger"
     },
     "error": {
       "address_required": "Choose a discovered device or enter BLE address manually"

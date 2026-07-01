@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Добавить Huawei Charger",
+        "title": "Добавить HW Smart Charger",
         "description": "Выберите найденную зарядку или введите BLE MAC вручную.",
         "data": {
           "manual_address": "BLE адрес вручную",
@@ -10,13 +10,13 @@
         }
       },
       "bluetooth_confirm": {
-        "title": "Добавить Huawei Charger",
+        "title": "Добавить HW Smart Charger",
         "description": "Добавить {name} ({address})?"
       }
     },
     "abort": {
       "already_configured": "Устройство уже настроено",
-      "not_supported": "Bluetooth-устройство не похоже на поддерживаемую зарядку Huawei"
+      "not_supported": "Bluetooth-устройство не похоже на поддерживаемый HW Smart Charger"
     },
     "error": {
       "address_required": "Выберите найденное устройство или введите BLE адрес вручную"

@@ -10,7 +10,7 @@ from homeassistant.const import CONF_ADDRESS
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import config_validation as cv
 
-from .const import BLE_SERVICE_UUID, DOMAIN, NAME
+from .const import BLE_SERVICE_UUID, DEVICE_NAME, DOMAIN
 
 
 def _is_supported_discovery(info: BluetoothServiceInfoBleak) -> bool:
@@ -51,7 +51,7 @@ class HuaweiChargerConfigFlow(ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             return self.async_create_entry(
-                title=self._discovery_info.name or f"{NAME} {self._discovery_info.address}",
+                title=self._discovery_info.name or f"{DEVICE_NAME} {self._discovery_info.address}",
                 data={CONF_ADDRESS: self._discovery_info.address},
             )
 
@@ -59,7 +59,7 @@ class HuaweiChargerConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="bluetooth_confirm",
             description_placeholders={
-                "name": self._discovery_info.name or NAME,
+                "name": self._discovery_info.name or DEVICE_NAME,
                 "address": self._discovery_info.address,
             },
         )
@@ -74,11 +74,11 @@ class HuaweiChargerConfigFlow(ConfigFlow, domain=DOMAIN):
             manual_address = user_input.get("manual_address", "").strip()
             if manual_address:
                 address = manual_address.upper()
-                title = f"{NAME} {address}"
+                title = f"{DEVICE_NAME} {address}"
             elif CONF_ADDRESS in user_input:
                 address = user_input[CONF_ADDRESS]
                 discovery_info = discovered[address]
-                title = discovery_info.name or f"{NAME} {address}"
+                title = discovery_info.name or f"{DEVICE_NAME} {address}"
             else:
                 errors["base"] = "address_required"
                 return self._show_user_form(discovered, errors)
@@ -100,7 +100,7 @@ class HuaweiChargerConfigFlow(ConfigFlow, domain=DOMAIN):
         if discovered:
             schema_fields[vol.Optional(CONF_ADDRESS)] = vol.In(
                 {
-                    address: f"{info.name or NAME} ({address})"
+                    address: f"{info.name or DEVICE_NAME} ({address})"
                     for address, info in discovered.items()
                 }
             )
