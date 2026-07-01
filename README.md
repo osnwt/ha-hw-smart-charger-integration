@@ -1,14 +1,20 @@
 # HW Smart Charger
 
 Custom Home Assistant integration for BLE chargers that advertise as `HWCDQ*` and use the
-`HW Smart Charger` mobile application.
+`HW Smart Charger` Android application or `RogerCharger` on iOS.
+
+It targets a family of chargers built around Huawei power supply modules such as `R4875G1`,
+`R4850N6`, `R4815G2`, `R4830G1`, and similar units with a custom control board, display, and
+BLE interface. These chargers are known under names such as `GuLi Hyper Charger`, `Roger Charger`,
+and others. They use a shared BLE control-board platform that is OEM-branded for different
+sellers.
 
 The integration is focused on safe day-to-day use in Home Assistant: live telemetry, output
 on/off control, and a small set of low-risk utility functions.
 
 ## Current support
 
-Implemented today:
+Current features:
 
 - Automatic Bluetooth discovery by service UUID or `HWCDQ*` local name
 - Live telemetry:
@@ -31,7 +37,7 @@ Implemented today:
   - cooldown time
   - preserve last values while disconnected
 
-Not implemented yet:
+Not in scope for the current release:
 
 - voltage/current setting changes
 - charger configuration editing
@@ -73,44 +79,22 @@ https://github.com/osnwt/ha-hw-smart-charger-integration
 
 - Device discovery may still require entering the BLE MAC address manually in some setups.
 - The device page is shown as `HW Smart Charger`.
-- Manufacturer is intentionally kept generic as `OEM` until the actual board OEM is proven.
 - Current charger settings are not writable from Home Assistant yet by design.
 
-## Local test stand
+## Screenshots
 
-This repository includes a local Home Assistant Docker stand for development and validation.
+### Integration
 
-Start:
+![Integration page](assets/screenshots/integration.png)
 
-```sh
-./scripts/start.sh
-```
+### Dashboard
 
-Restart after code changes:
+![Dashboard view](assets/screenshots/dashboard.png)
 
-```sh
-./scripts/restart.sh
-```
+### Device page
 
-Open Home Assistant at `http://localhost:8123`.
+![Device page](assets/screenshots/device_info_1.png)
 
-Runtime Home Assistant state is stored in `data/` and is intentionally ignored by git.
+### Configuration and diagnostics
 
-## Project layout
-
-```text
-custom_components/hw_smart_charger/
-  __init__.py
-  manifest.json
-  config_flow.py
-  ble.py
-  protocol.py
-  coordinator.py
-  sensor.py
-  binary_sensor.py
-  switch.py
-  button.py
-  number.py
-  brand/
-  translations/
-```
+![Configuration and diagnostics](assets/screenshots/device_info_2.png)
